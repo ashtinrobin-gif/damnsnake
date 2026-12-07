@@ -1,0 +1,8 @@
+BUSINESS_ADDRESS=CkCBfkeDySERei5nksD9iMQ3Ga2gvLnSakMKp3X2wpdm
+SESSION_SECRET=<a long random value, 32+ characters; keep it private and never change it>
+SOLANA_RPC_URL=https://api.mainnet-beta.solana.com
+COMMITMENT=confirmed
+ENTRY_PRICE_USD=1.2
+ACCESS_HOURS=24
+INVOICE_MINUTES=60
+NODE_ENV=production
