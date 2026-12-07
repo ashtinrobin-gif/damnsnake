@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DamnSnakes</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&display=swap">
+<style>
+:root{--bg:#f1effb;--panel:#fff;--ink:#17133a;--mut:#5d5890;--acc:#0f8f86;--hot:#d6246f;--on:#fff;--line:#d9d4f0;--cv:#e8e4f8;--dot:#d0caec;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#120e2b;--panel:#1d1743;--ink:#eeeaff;--mut:#9d97cf;--acc:#3ee0cf;--hot:#ff4fa3;--on:#0c1a1a;--line:#322a6a;--cv:#171237;--dot:#241d52}}
+:root[data-theme="dark"]{--bg:#120e2b;--panel:#1d1743;--ink:#eeeaff;--mut:#9d97cf;--acc:#3ee0cf;--hot:#ff4fa3;--on:#0c1a1a;--line:#322a6a;--cv:#171237;--dot:#241d52}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+*{box-sizing:border-box}
+body{margin:0;height:100%;height:100dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:500 16px/1.4 "Bricolage Grotesque",system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--bg)}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:20px;letter-spacing:-.02em;color:var(--ink);text-decoration:none}
+.brand svg{width:34px;height:34px}.brand span span{color:var(--acc)}
+.right{display:flex;align-items:center;gap:10px;min-width:0}
+.pill{font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:34vw}
+.pill.on{color:var(--acc)}
+.btn{font:inherit;font-weight:800;border:0;border-radius:12px;padding:10px 16px;background:var(--acc);color:var(--on);cursor:pointer}
+.btn.alt{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.hot{background:var(--hot);color:#fff}
+.btn:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.stage{position:relative;flex:1;min-height:0;overflow:hidden;background:#07041a;touch-action:none}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center;background:linear-gradient(rgba(9,5,28,.72),rgba(9,5,28,.84));backdrop-filter:blur(3px);--ink:#eeeaff;--mut:#b9b3e8;--panel:#1d1743;--line:#3a3178;--acc:#3ee0cf;--hot:#ff4fa3;--on:#0c1a1a;color:var(--ink)}
+.overlay[hidden]{display:none}
+.overlay svg.big{width:92px;height:92px}
+h1{margin:0;font-size:clamp(30px,7vw,54px);line-height:1.02;letter-spacing:-.03em;font-weight:800;max-width:14ch}
+.sub{margin:0;color:var(--mut);max-width:42ch;font-size:15px}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+input{font:inherit;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);width:200px}
+dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:20px;width:min(92vw,400px)}
+dialog::backdrop{background:rgba(8,5,25,.65)}
+dialog h2{margin:0 0 4px;font-size:22px;letter-spacing:-.02em}
+.wrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px;margin-top:8px}
+.wrow small{color:var(--mut)}
+code{display:block;word-break:break-all;background:var(--cv);border-radius:10px;padding:10px;margin:10px 0;font-size:13px}
+.err{color:var(--hot);min-height:1.2em;font-size:14px;margin:8px 0 0}
+.note{color:var(--mut);font-size:13px;margin:10px 0 0}
+@media (prefers-reduced-motion:no-preference){.overlay svg.big{animation:sway 3s ease-in-out infinite}@keyframes sway{50%{transform:rotate(-6deg)}}}
+#pqr svg{width:200px;height:200px;background:#fff;padding:8px;border-radius:12px;display:block;margin:10px auto}
+.amt{font-size:26px;font-weight:800;text-align:center;margin:6px 0 0}.warn{background:color-mix(in srgb,var(--hot) 14%,transparent);border:1px solid var(--hot);border-radius:10px;padding:10px;font-size:13px;margin:10px 0 0}
+.vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,transparent 56%,rgba(6,3,22,.62) 100%)}
+.hud{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
+.hud[hidden]{display:none}
+.card{background:rgba(14,9,40,.62);color:#eeeaff;border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:8px 12px;backdrop-filter:blur(6px)}
+.lbl{display:block;font-size:12px;opacity:.7}
+#len{font-size:28px;font-weight:800;line-height:1;margin-right:8px}.rk{font-size:13px;opacity:.8}
+.lbc ol{margin:4px 0 0;padding:0;list-style:none;min-width:150px;font-size:13px}
+.lbc li{display:flex;justify-content:space-between;gap:14px;padding:2px 0}
+.lbc li.me{color:#7dffee;font-weight:800}
+#controls{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:flex-end;justify-content:center;padding:12px 16px calc(14px + env(safe-area-inset-bottom,0px));pointer-events:none}
+#controls[hidden]{display:none}
+.keys{display:flex;gap:6px 18px;flex-wrap:wrap;justify-content:center;background:rgba(14,9,40,.58);color:#eeeaff;border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:8px 14px;font-size:13px;backdrop-filter:blur(6px)}
+.keys>span{display:inline-flex;align-items:center;gap:5px}
+.k{display:inline-block;min-width:26px;text-align:center;padding:2px 7px;border:1px solid rgba(255,255,255,.3);border-bottom-width:3px;border-radius:8px;background:rgba(255,255,255,.1);font:800 12px/1.3 inherit}
+#stick,#boost{display:none}
+html[data-input="touch"] .keys{display:none}
+html[data-input="touch"] #stick,html[data-input="touch"] #boost{display:block}
+html[data-input="touch"] #controls{justify-content:space-between;padding-left:calc(20px + env(safe-area-inset-left,0px));padding-right:calc(20px + env(safe-area-inset-right,0px))}
+html[data-input="touch"] body.playing .nav{display:none}
+#stick{position:relative;width:132px;height:132px;border-radius:50%;pointer-events:auto;touch-action:none;background:radial-gradient(circle,rgba(255,255,255,.1),rgba(255,255,255,.03));border:2px solid rgba(255,255,255,.3);box-shadow:inset 0 0 24px rgba(0,0,0,.35)}
+#knob{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0,var(--acc) 45%,color-mix(in srgb,var(--acc) 55%,#000) 100%);box-shadow:0 4px 14px rgba(0,0,0,.5);pointer-events:none}
+#boost{width:96px;height:96px;border-radius:50%;pointer-events:auto;touch-action:none;border:2px solid rgba(255,255,255,.45);background:radial-gradient(circle at 35% 30%,#ffd1e6,var(--hot) 55%,#7a0f3d);color:#fff;font:800 15px "Bricolage Grotesque",system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.5);cursor:pointer}
+#boost.on{transform:scale(.93);filter:brightness(1.25)}
+@media (max-width:520px),(max-height:480px){.lbc ol{min-width:118px;font-size:12px}.lbc li:nth-child(n+4){display:none}}
+@media (max-height:480px){#stick{width:110px;height:110px}#knob{width:48px;height:48px;margin:-24px 0 0 -24px}#boost{width:84px;height:84px}.hud .card{padding:6px 10px}#len{font-size:22px}}
+.how{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;align-items:center;font-size:14px;color:var(--mut)}
+html[data-input="touch"] .only-mouse,html:not([data-input="touch"]) .only-touch{display:none}
+.orbs{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.orbs i{position:absolute;border-radius:50%;filter:blur(46px);opacity:.55}
+.orbs i:nth-child(1){width:240px;height:240px;left:-60px;top:8%;background:var(--acc)}
+.orbs i:nth-child(2){width:300px;height:300px;right:-80px;top:35%;background:var(--hot)}
+.orbs i:nth-child(3){width:200px;height:200px;left:30%;bottom:-70px;background:#7a5cff}
+.overlay>*:not(.orbs){position:relative;z-index:1}
+#play{background:linear-gradient(135deg,var(--acc),var(--hot));font-size:18px;padding:12px 30px}
+@media (prefers-reduced-motion:no-preference){.orbs i{animation:fl 11s ease-in-out infinite}.orbs i:nth-child(2){animation-delay:-4s}.orbs i:nth-child(3){animation-delay:-7s}@keyframes fl{50%{transform:translate(30px,-26px) scale(1.12)}}}
+@media (max-width:640px){#wst{display:none}.nav .btn{padding:8px 11px;font-size:14px}.brand{font-size:17px}.brand svg{width:28px;height:28px}}
+input[readonly]{opacity:.9}
+</style>
+<script>(()=>{const m=matchMedia("(pointer: coarse)"),f=()=>document.documentElement.dataset.input=m.matches?"touch":"mouse";f();if(m.addEventListener)m.addEventListener("change",f)})()</script>
+</head>
+<body>
+<header class="nav">
+ <a class="brand" href="#" aria-label="DamnSnakes home">
+  <svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3ee0cf"/><stop offset="1" stop-color="#ff4fa3"/></linearGradient></defs><path d="M44 14C20 10 12 28 32 33S48 53 18 52" fill="none" stroke="url(#lg)" stroke-width="10" stroke-linecap="round"/><circle cx="46" cy="13" r="9" fill="#3ee0cf"/><circle cx="49" cy="11" r="2.4" fill="#120e2b"/><path d="M53 17l7 3M53 17l6 6" stroke="#ff4fa3" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+  <span>Damn<span>Snakes</span></span>
+ </a>
+ <div class="right"><span class="pill" id="wst"></span><button class="btn alt" id="abtn">Sign in</button><button class="btn" id="wbtn">Connect wallet</button></div>
+</header>
+<main class="stage" id="stage">
+ <canvas id="cv"></canvas>
+ <div class="vig"></div>
+ <div class="hud" id="hud" hidden><div class="card"><span class="lbl">Length</span><b id="len">0</b><span class="rk" id="rk"></span></div><div class="card lbc"><span class="lbl">Top snakes</span><ol id="lb"></ol></div></div>
+ <div id="controls" hidden>
+  <div class="keys"><span><kbd class="k">Mouse</kbd> or <kbd class="k">W</kbd><kbd class="k">A</kbd><kbd class="k">S</kbd><kbd class="k">D</kbd> steer</span><span><kbd class="k">Q</kbd><kbd class="k">Space</kbd> or hold click to boost</span></div>
+  <div id="stick" aria-label="Move stick"><div id="knob"></div></div>
+  <button id="boost" aria-label="Boost">Boost</button>
+ </div>
+ <section class="overlay" id="start">
+  <div class="orbs" aria-hidden="true"><i></i><i></i><i></i></div>
+  <svg class="big" viewBox="0 0 64 64" aria-hidden="true"><path d="M44 14C20 10 12 28 32 33S48 53 18 52" fill="none" stroke="url(#lg)" stroke-width="10" stroke-linecap="round"/><circle cx="46" cy="13" r="9" fill="#3ee0cf"/><circle cx="49" cy="11" r="2.4" fill="#120e2b"/></svg>
+  <h1>Eat. Grow. Don’t get eaten.</h1>
+  <div class="how"><span class="only-mouse"><kbd class="k">Mouse</kbd> or <kbd class="k">WASD</kbd> steer · <kbd class="k">Q</kbd> or <kbd class="k">Space</kbd> boost</span><span class="only-touch">Drag the stick to steer · hold <b>Boost</b> to sprint</span></div><p class="sub">Eat glowing orbs to grow. Run your head into another snake and you’re out.</p>
+  <div class="row"><input id="nm" readonly placeholder="Sign in to pick a name" aria-label="Your username"><button class="btn" id="play">Play</button></div>
+  <p class="sub">Free to play, live with other players. Sign in, pick a username and link a Solana wallet to join. Linking only asks you to sign a message and can never move funds.</p>
+ </section>
+ <section class="overlay" id="dead" hidden>
+  <h1 id="dt">You got eaten.</h1>
+  <p class="sub" id="dsub">Final length: 0</p>
+  <button class="btn" id="again">Play again</button>
+ </section>
+</main>
+<dialog id="am" aria-labelledby="at">
+ <h2 id="at">Your account</h2>
+ <div id="ain"><p class="note" style="margin-top:0">Sign in with Google to create your account. We store your Google email and the username you choose.</p><div id="gbtn" style="margin:14px 0;min-height:44px"></div></div>
+ <div id="aout" hidden><p id="awho" class="note" style="margin-top:0"></p><button class="btn hot" id="alogout">Sign out</button></div>
+ <p class="err" id="aerr" role="alert"></p>
+ <div class="row" style="justify-content:flex-end"><button class="btn alt" id="aclose">Close</button></div>
+</dialog>
+<dialog id="um" aria-labelledby="ut">
+ <h2 id="ut">Pick your username</h2>
+ <p class="note" style="margin-top:0">3 to 16 letters, numbers or underscores. It’s yours alone and can’t be changed later.</p>
+ <input id="uname" maxlength="16" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="username" aria-label="Username" style="width:100%">
+ <p class="note" id="ustat" role="status" style="min-height:1.2em"></p>
+ <p class="err" id="uerr" role="alert"></p>
+ <div class="row" style="justify-content:flex-end"><button class="btn alt" id="uclose">Not now</button><button class="btn" id="uclaim">Claim username</button></div>
+</dialog>
+<dialog id="wm" aria-labelledby="wt">
+ <h2 id="wt">Connect a Solana wallet</h2>
+ <p class="note" style="margin-top:0">Connecting shares your public address only. You’ll sign a free message to prove the wallet is yours. This page never requests a transaction or moves funds.</p>
+ <div id="wl"></div>
+ <p class="err" id="werr" role="alert"></p>
+ <div class="row" style="justify-content:flex-end;margin-top:6px"><button class="btn alt" id="wclose">Close</button></div>
+</dialog>
+<script src="/app.js"></script>
+</body>
+</html>

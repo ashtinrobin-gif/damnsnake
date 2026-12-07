@@ -1,0 +1,7 @@
+SESSION_SECRET=<a long random value, 32+ characters; keep it private and never change it>
+DATABASE_URL=<Postgres connection string from Neon>
+GOOGLE_CLIENT_ID=<your Google web client ID, ends in .apps.googleusercontent.com>
+NODE_ENV=production
+# Optional:
+# BOT_COUNT=8
+# MAX_PLAYERS=30
