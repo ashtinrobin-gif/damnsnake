@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DamnSnakes</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&display=swap">
+<style>
+:root{--bg:#f1effb;--panel:#fff;--ink:#17133a;--mut:#5d5890;--acc:#0f8f86;--hot:#d6246f;--on:#fff;--line:#d9d4f0;--cv:#e8e4f8;--dot:#d0caec;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#120e2b;--panel:#1d1743;--ink:#eeeaff;--mut:#9d97cf;--acc:#3ee0cf;--hot:#ff4fa3;--on:#0c1a1a;--line:#322a6a;--cv:#171237;--dot:#241d52}}
+:root[data-theme="dark"]{--bg:#120e2b;--panel:#1d1743;--ink:#eeeaff;--mut:#9d97cf;--acc:#3ee0cf;--hot:#ff4fa3;--on:#0c1a1a;--line:#322a6a;--cv:#171237;--dot:#241d52}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+*{box-sizing:border-box}
+body{margin:0;height:100%;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:500 16px/1.4 "Bricolage Grotesque",system-ui,sans-serif;overflow:hidden}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--bg)}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:20px;letter-spacing:-.02em;color:var(--ink);text-decoration:none}
+.brand svg{width:34px;height:34px}.brand span span{color:var(--acc)}
+.right{display:flex;align-items:center;gap:10px;min-width:0}
+.pill{font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:34vw}
+.pill.on{color:var(--acc)}
+.btn{font:inherit;font-weight:800;border:0;border-radius:12px;padding:10px 16px;background:var(--acc);color:var(--on);cursor:pointer}
+.btn.alt{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.hot{background:var(--hot);color:#fff}
+.btn:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.stage{position:relative;flex:1;min-height:0;background:var(--cv)}
+canvas{display:block;touch-action:none;cursor:crosshair}
+.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center;background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(3px)}
+.overlay[hidden]{display:none}
+.overlay svg.big{width:92px;height:92px}
+h1{margin:0;font-size:clamp(30px,7vw,54px);line-height:1.02;letter-spacing:-.03em;font-weight:800;max-width:14ch}
+.sub{margin:0;color:var(--mut);max-width:42ch;font-size:15px}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+input{font:inherit;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);width:200px}
+.hud{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;pointer-events:none;font-size:14px}
+.hud>div{background:color-mix(in srgb,var(--panel) 85%,transparent);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.hud b{font-size:20px}.hud ol{margin:4px 0 0;padding-left:18px;min-width:130px}
+.hud li.me{color:var(--acc);font-weight:800}
+#boost{position:absolute;right:16px;bottom:22px;width:84px;height:84px;border-radius:50%;display:none;touch-action:none}
+@media (pointer:coarse){#boost:not([hidden]){display:block}}
+dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:20px;width:min(92vw,400px)}
+dialog::backdrop{background:rgba(8,5,25,.65)}
+dialog h2{margin:0 0 4px;font-size:22px;letter-spacing:-.02em}
+.wrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px;margin-top:8px}
+.wrow small{color:var(--mut)}
+code{display:block;word-break:break-all;background:var(--cv);border-radius:10px;padding:10px;margin:10px 0;font-size:13px}
+.err{color:var(--hot);min-height:1.2em;font-size:14px;margin:8px 0 0}
+.note{color:var(--mut);font-size:13px;margin:10px 0 0}
+@media (prefers-reduced-motion:no-preference){.overlay svg.big{animation:sway 3s ease-in-out infinite}@keyframes sway{50%{transform:rotate(-6deg)}}}
+#pqr svg{width:200px;height:200px;background:#fff;padding:8px;border-radius:12px;display:block;margin:10px auto}
+.amt{font-size:26px;font-weight:800;text-align:center;margin:6px 0 0}.warn{background:color-mix(in srgb,var(--hot) 14%,transparent);border:1px solid var(--hot);border-radius:10px;padding:10px;font-size:13px;margin:10px 0 0}
+</style>
+</head>
+<body>
+<header class="nav">
+ <a class="brand" href="#" aria-label="DamnSnakes home">
+  <svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3ee0cf"/><stop offset="1" stop-color="#ff4fa3"/></linearGradient></defs><path d="M44 14C20 10 12 28 32 33S48 53 18 52" fill="none" stroke="url(#lg)" stroke-width="10" stroke-linecap="round"/><circle cx="46" cy="13" r="9" fill="#3ee0cf"/><circle cx="49" cy="11" r="2.4" fill="#120e2b"/><path d="M53 17l7 3M53 17l6 6" stroke="#ff4fa3" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+  <span>Damn<span>Snakes</span></span>
+ </a>
+ <div class="right"><span class="pill" id="wst">Wallet not connected</span><button class="btn" id="wbtn">Connect wallet</button></div>
+</header>
+<main class="stage" id="stage">
+ <canvas id="cv"></canvas>
+ <div class="hud" id="hud" hidden><div>Length <b id="len">0</b></div><div>Top snakes<ol id="lb"></ol></div></div>
+ <button class="btn hot" id="boost" hidden>Boost</button>
+ <section class="overlay" id="start">
+  <svg class="big" viewBox="0 0 64 64" aria-hidden="true"><path d="M44 14C20 10 12 28 32 33S48 53 18 52" fill="none" stroke="url(#lg)" stroke-width="10" stroke-linecap="round"/><circle cx="46" cy="13" r="9" fill="#3ee0cf"/><circle cx="49" cy="11" r="2.4" fill="#120e2b"/></svg>
+  <h1>Eat. Grow. Don’t get eaten.</h1>
+  <p class="sub">Steer with your mouse or finger. Hold the mouse button or Space to boost. Run your head into another snake and you’re out.</p>
+  <div class="row"><input id="nm" maxlength="14" placeholder="Your name" aria-label="Your name"><button class="btn" id="play">Play</button></div>
+  <p class="sub">Entry fee: $1.20 in SOL for 24 hours of play. It is not a deposit: it isn’t credited to a balance and can’t be withdrawn.</p>
+ </section>
+ <section class="overlay" id="dead" hidden>
+  <h1>You got eaten.</h1>
+  <p class="sub">Final length: <b id="fl">0</b></p>
+  <button class="btn" id="again">Play again</button>
+ </section>
+</main>
+<dialog id="pm" aria-labelledby="pt">
+ <h2 id="pt">Pay the entry fee</h2>
+ <p class="amt"><span id="pamt">…</span></p>
+ <p class="note" style="text-align:center;margin-top:0">about <span id="pusd">$1.20</span>, locked for 60 minutes. Access lasts 24 hours.</p>
+ <div id="pqr" aria-label="Payment QR code"></div>
+ <p class="note" style="text-align:center;margin:0">Scan with a Solana Pay wallet, or send exactly this amount to:</p>
+ <code id="paddr"></code>
+ <div class="row"><button class="btn" id="pwallet">Pay with connected wallet</button><button class="btn alt" id="pcopy">Copy address</button></div>
+ <p class="warn">Send SOL on the Solana network only. Other networks or tokens are lost for good. Pay from the QR code or the button so the payment is matched to you; a plain transfer can’t be matched and won’t unlock the game.</p>
+ <p class="note" id="pstat" role="status">Waiting for payment…</p>
+ <p class="err" id="perr" role="alert"></p>
+ <div class="row" style="justify-content:flex-end"><button class="btn alt" id="pclose">Close</button></div>
+</dialog>
+<dialog id="wm" aria-labelledby="wt">
+ <h2 id="wt">Connect a Solana wallet</h2>
+ <p class="note" style="margin-top:0">Connecting shares your public address only. This page never requests a transaction or moves funds.</p>
+ <div id="wl"></div>
+ <p class="err" id="werr" role="alert"></p>
+ <div class="row" style="justify-content:flex-end;margin-top:6px"><button class="btn alt" id="wclose">Close</button></div>
+</dialog>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@solana/web3.js@1.98.0/lib/index.iife.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>
